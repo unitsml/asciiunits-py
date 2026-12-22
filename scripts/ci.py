@@ -1,9 +1,8 @@
-"""Repository-native CI: pinned public native build, wheel, fresh install, installed tests.
+"""Build the maturin/PyO3 wheel, install it in a fresh environment, run installed tests.
 
-Configuration lives in ci/native-source.json. Native sources are fetched from their
-public GitHub repositories at the pinned revision. For local qualification before
-those repositories exist, set CI_LOCAL_SOURCES to a JSON object mapping repository
-names ("owner/name") to local clones that contain the pinned revision.
+Configuration lives in ci/native-source.json. The wheel embeds the compiled
+PyO3 extension built from the pinned Rust core through this repository's
+Cargo manifest; no separate native stage is needed.
 """
 from __future__ import annotations
 import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, time, venv
@@ -12,11 +11,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "ci/native-source.json").read_text(encoding="utf-8"))
 PACKAGE = CONFIG["package"]
-NATIVE = CONFIG.get("native")
+TESTS = CONFIG.get("tests") or []
 EVIDENCE = ROOT / ".ci-evidence"
 STAGING = ROOT / ".native"
-SOURCES = ROOT / ".native-src"
-LOCAL = json.loads(os.environ.get("CI_LOCAL_SOURCES", "{}"))
+BUILD_ENV = ROOT / ".ci-build-venv"
+RUN_ENV = ROOT / ".ci-venv"
 
 
 def digest(path):
@@ -38,159 +37,77 @@ def run(command, label, cwd=ROOT, env=None, timeout=3600):
     return result.stdout
 
 
-def checkout(pin, name):
-    """Clone repository@revision into .native-src/<name> (public URL, or a local override)."""
-    repository, revision = pin["repository"], pin["revision"]
-    target = SOURCES / name
-    if (target / ".git").exists():
-        current = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=target, text=True).strip()
-        if current == revision:
-            return target
-        shutil.rmtree(target)
-    target.mkdir(parents=True)
-    origin = LOCAL.get(repository) or f"https://github.com/{repository}.git"
-    run(["git", "init", "-q", target], f"clone-{name}-init")
-    run(["git", "-C", target, "fetch", "-q", "--depth", "1", origin, revision], f"clone-{name}-fetch")
-    run(["git", "-C", target, "checkout", "-q", "FETCH_HEAD"], f"clone-{name}-checkout")
-    got = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=target, text=True).strip()
-    if got != revision:
-        raise SystemExit(f"{repository}: expected {revision}, fetched {got}")
-    return target
-
-
-def native_dir():
-    return ROOT / "src" / PACKAGE / "_native"
-
-
-def library_file(stem):
-    if sys.platform == "win32":
-        return f"{stem}.dll"
-    return f"lib{stem}." + ("dylib" if sys.platform == "darwin" else "so")
-
-
-def build_native():
-    STAGING.mkdir(exist_ok=True)
-    kind = NATIVE["kind"]
-    rust = checkout(NATIVE, "rust")
-    if kind == "mml-dual":
-        framework = checkout(NATIVE["framework"], "framework")
-        run([sys.executable, ROOT / "build_native.py", "--framework-source", framework,
-             "--rust-source", rust, "--target-dir", SOURCES / "target"], "build-native")
-        shutil.copytree(native_dir(), STAGING / "_native", dirs_exist_ok=True)
-    elif kind == "prebuilt-library":
-        env = dict(os.environ, CARGO_TARGET_DIR=str(SOURCES / "target"))
-        run(["cargo", "build", "--locked", "--release"], "cargo-build", cwd=rust, env=env)
-        stem = NATIVE.get("library_stem") or Path(rust).name.replace("-", "_")
-        candidates = list((SOURCES / "target" / "release").glob(library_file("*")))
-        if not candidates:
-            raise SystemExit("cargo produced no cdylib")
-        for c in candidates:
-            shutil.copy2(c, STAGING / c.name)
-        (STAGING / "cargo-metadata.json").write_text(
-            run(["cargo", "metadata", "--locked", "--format-version", "1"], "cargo-metadata", cwd=rust, env=env))
-    elif kind == "cargo-build":
-        pass  # the package's own wheel builder runs cargo itself
-    else:
-        raise SystemExit(f"unknown native kind {kind}")
-    (STAGING / "receipt.json").write_text(json.dumps({
-        "rust_revision": NATIVE["revision"], "files": {p.name: digest(p) for p in STAGING.rglob("*") if p.is_file()}},
-        indent=2) + "\n")
+def python_in(directory):
+    return directory / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 
 
 def build_python():
-    """Isolated build environment: Python 3.12+ runners ship without setuptools, and the
-    package builders call pip with --no-build-isolation."""
-    env_dir = ROOT / ".ci-build-venv"
-    python = env_dir / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    """Isolated build environment with the maturin backend."""
+    python = python_in(BUILD_ENV)
     if not python.exists():
-        venv.EnvBuilder(with_pip=True, clear=True).create(env_dir)
-        run([python, "-m", "pip", "install", "--quiet", "setuptools>=61", "wheel"], "build-env")
+        venv.EnvBuilder(with_pip=True, clear=True).create(BUILD_ENV)
+        run([python, "-m", "pip", "install", "--quiet", "maturin>=1.5,<2.0"], "build-env")
     return python
 
 
-def _build_wheel(dist):
+def build_wheel(dist=None):
+    dist = Path(dist) if dist is not None else ROOT / "dist"
     dist.mkdir(parents=True, exist_ok=True)
-    py = build_python()
-    if NATIVE is None:
-        run([py, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "-w", dist, ROOT], "wheel")
-        return
-    kind = NATIVE["kind"]
-    rust = checkout(NATIVE, "rust")
-    if kind == "mml-dual":
-        shutil.copytree(STAGING / "_native", native_dir(), dirs_exist_ok=True)
-        run([py, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "-w", dist, ROOT], "wheel")
-    elif kind == "prebuilt-library":
-        library = next(p for p in STAGING.iterdir() if p.suffix in (".so", ".dll", ".dylib"))
-        run([py, ROOT / "scripts/build-wheel.py", "--rust-source", rust, "--library", library,
-             "--cargo-metadata", STAGING / "cargo-metadata.json", "--wheel-dir", dist], "wheel")
-    elif kind == "cargo-build":
-        run([py, ROOT / "scripts/build-wheel.py", "--rust-source", rust,
-             "--target-dir", SOURCES / "target", "--wheel-dir", dist], "wheel")
-
-
-def build_wheel(dist):
-    _build_wheel(dist)
-    # linux_* -> the manylinux policy auditwheel measures; twine check; tag listing.
-    subprocess.run([sys.executable, str(ROOT / "scripts/wheel_tags.py"), str(dist)],
-                   cwd=ROOT, check=True)
+    run([build_python(), "-m", "maturin", "build", "--release", "--locked",
+         "--out", dist.resolve()], "wheel")
+    wheels = sorted(dist.glob("*.whl"))
+    if not wheels:
+        raise SystemExit("maturin produced no wheel")
+    return wheels
 
 
 def environment():
-    return ROOT / ".ci-venv"
+    return RUN_ENV
 
 
 def install_wheel():
     dist = ROOT / "dist"
     if dist.exists():
         shutil.rmtree(dist)
-    build_wheel(dist)
-    wheels = sorted(dist.glob("*.whl"))
+    wheels = build_wheel(dist)
     if len(wheels) != 1:
         raise SystemExit(f"expected one wheel, found {[w.name for w in wheels]}")
-    if environment().exists():
-        shutil.rmtree(environment())
-    venv.EnvBuilder(with_pip=True, clear=True).create(environment())
-    python = environment() / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
-    extra = json.loads(os.environ.get("CI_EXTRA_WHEELS", "[]"))  # e.g. unitsml needs the asciiunits wheel
-    run([python, "-m", "pip", "install", "--no-index", *extra, wheels[0]], "install")
-    (EVIDENCE / "wheel.json").write_text(json.dumps({"wheel": wheels[0].name, "sha256": digest(wheels[0])}, indent=2) + "\n")
+    extra = STAGING / "extra"
+    for requirement in CONFIG.get("runtime_wheels", []):
+        extra.mkdir(parents=True, exist_ok=True)
+        run([sys.executable, "-m", "pip", "download", "--quiet", "--no-deps",
+             "--only-binary=:all:", requirement, "-d", extra], f"download-{requirement}")
+    if RUN_ENV.exists():
+        shutil.rmtree(RUN_ENV)
+    venv.EnvBuilder(with_pip=True, clear=True).create(RUN_ENV)
+    staged = [str(path) for path in sorted(extra.glob("*.whl"))]
+    extra_wheels = json.loads(os.environ.get("CI_EXTRA_WHEELS", "[]"))
+    run([python_in(RUN_ENV), "-m", "pip", "install", "--no-index",
+         *extra_wheels, *staged, wheels[0]], "install")
+    (EVIDENCE / "wheel.json").write_text(json.dumps(
+        {"wheel": wheels[0].name, "sha256": digest(wheels[0])}, indent=2) + "\n")
 
 
 def test_installed():
-    python = environment() / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    python = python_in(RUN_ENV)
     with tempfile.TemporaryDirectory(prefix=f"{PACKAGE}-installed-") as work:
         tests = Path(work) / "tests"
         if (ROOT / "tests").exists():
             shutil.copytree(ROOT / "tests", tests)
         location = run([python, "-c", f"import {PACKAGE}, pathlib; print(pathlib.Path({PACKAGE}.__file__).resolve())"],
                        "import-location", cwd=work).strip()
-        if Path(location).is_relative_to(ROOT / "src"):
+        if Path(location).is_relative_to(ROOT / "python"):
             raise SystemExit(f"{PACKAGE} imported from the source tree, not the installed wheel: {location}")
-        if CONFIG["tests"]:
-            names = [Path(t).stem for t in CONFIG["tests"]]
-            run([python, "-m", "unittest", "-v", *names], "test-installed", cwd=tests)
-        else:
-            run([python, "-c", SEAL_CHECK], "test-installed", cwd=work)
-
-
-SEAL_CHECK = """
-import hashlib, json, importlib.resources as r
-data = r.files('unitsdb') / 'data'
-manifest = json.loads((data / 'manifest.json').read_text(encoding='utf-8'))
-text = json.dumps(manifest)
-for name in ('unitsdb.json', 'lookup-index.json'):
-    sha = hashlib.sha256((data / name).read_bytes()).hexdigest()
-    assert sha in text, (name, sha)
-    print(name, sha)
-print('seals ok')
-"""
+        names = [Path(test).stem for test in TESTS]
+        run([python, "-m", "unittest", "-v", *names], "test-installed", cwd=tests)
 
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("step", choices=("build-native", "install-wheel", "test-installed"))
+    cli.add_argument("step", choices=("build-wheel", "install-wheel", "test-installed"))
     step = cli.parse_args().step
-    {"build-native": build_native, "install-wheel": install_wheel, "test-installed": test_installed}[step]()
+    {"build-wheel": build_wheel, "install-wheel": install_wheel,
+     "test-installed": test_installed}[step]()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,3 @@
-from ctypes import string_at
 from hashlib import sha256
 from importlib.resources import files
 import json
@@ -7,6 +6,7 @@ from pathlib import Path
 import unittest
 
 import asciiunits
+import asciiunits._native as native
 
 
 def pinned_corpus():
@@ -107,32 +107,18 @@ class InstalledRuntimeTests(unittest.TestCase):
             self.assertGreaterEqual(resource.exception.depth, resource.exception.max_depth)
         self.assertEqual(asciiunits.parse("m"), {"unitName": "m"})
 
-    def test_c_abi_rejects_bad_buffers_and_modes(self):
-        library = asciiunits._library()
-        for data, size, mode in [(None, 0, 0), (b"\xff", 1, 0), (b"m", 1, 42)]:
-            pointer = library.asciiunits_parse_json_v1(data, size, mode)
-            self.assertTrue(pointer)
-            try:
-                reply = json.loads(string_at(pointer))
-                self.assertFalse(reply["ok"])
-                self.assertEqual(reply["error"]["category"], "invalid_argument")
-            finally:
-                library.asciiunits_free_json_v1(pointer)
+    def test_native_extension_contract(self):
+        self.assertEqual(native.abi_version(), 1)
+        for call in (asciiunits.parse, asciiunits.parse_shape, asciiunits.parse_model):
+            with self.assertRaises(TypeError):
+                call(b"m")
         self.assertEqual(asciiunits.parse("m"), {"unitName": "m"})
 
-
-    def test_build_receipt_and_parsanol_notice(self):
-        native = files("asciiunits").joinpath("_native")
-        info = json.loads(native.joinpath("build-info.json").read_bytes())
-        self.assertEqual(info["native_source_commit"], "5d917151d5ef6964015af696e3d69ca4ceea0f1a")
-        self.assertEqual(info["parsanol"], "1.5.9")
-        self.assertEqual(info["cargo_lock_sha256"], "50ce9a6d256cb9e659816b950e69dd99b9d63992aac18461b46306f3c112bd1d")
-        notices = json.loads(native.joinpath("licenses", "manifest.json").read_bytes())
-        parsanol = [row for row in notices if row["name"] == "parsanol"]
-        self.assertEqual([row["version"] for row in parsanol], ["1.5.9"])
-        self.assertTrue(parsanol[0]["notices"])
-        for path in parsanol[0]["notices"]:
-            self.assertTrue(native.joinpath("licenses", *path.replace("\\", "/").split("/")).is_file())
+    def test_provenance_pin(self):
+        provenance = json.loads(files("asciiunits").joinpath("provenance.json").read_bytes())
+        self.assertEqual(provenance["native_source_commit"], "5d917151d5ef6964015af696e3d69ca4ceea0f1a")
+        self.assertEqual(provenance["parsanol"], "1.5.9")
+        self.assertEqual(provenance["artifact_checksum"], "sha256:3a5d423ea975d46e9ab4b98a652e9276849f540226466dbacdd5001b2f6a5016")
 
 if __name__ == "__main__":
     unittest.main()

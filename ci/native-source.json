@@ -1,10 +1,11 @@
 {
   "package": "asciiunits",
-  "planned_repository": "unitsml/asciiunits-python",
+  "planned_repository": "unitsml/asciiunits-py",
   "qualified_source_head": "5c185e271220604648da2a036b4dc94c729fa952",
   "rust_toolchain": "1.95.0",
   "native": {
-    "kind": "cargo-build",
+    "kind": "pyo3",
+    "binding": "maturin",
     "repository": "unitsml/asciiunits-rs",
     "local": "workspace/units-native/asciiunits-rs",
     "revision": "5d917151d5ef6964015af696e3d69ca4ceea0f1a",

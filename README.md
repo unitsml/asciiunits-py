@@ -9,20 +9,14 @@ the Ruby model, so it holds the same captures as the Ruby gem's
 `Asciiunits.parse_model`. Exact integers, such as a slice's offset, are
 decimal strings. `to_portable_json(model)` writes that JSON as the Rust core
 does. `ParseError` includes original UTF-8 byte offsets. `ResourceLimitError`
-carries the native depth and budget. The platform wheel supplies the Rust
-library and verifies its digest before loading it.
+carries the native depth and budget. The platform wheel supplies the compiled
+PyO3 extension (abi3), so installing needs no Rust toolchain and the same
+wheel serves every supported Python.
 
-Build from source with the sibling Rust package's locked native build, an
-`ASCIIUNITS_NATIVE` library path, and `ASCIIUNITS_NATIVE_RECEIPT` pointing
-to the accompanying build-info JSON and dependency licenses directory.
-`ASCIIUNITS_CDYLIB` can select a separately installed compatible library.
-
-
-To build a host wheel with setuptools and wheel already installed:
+Build a host wheel with [maturin](https://www.maturin.rs) already installed:
 
 ```sh
-python scripts/build-wheel.py --rust-source ../asciiunits-rs \
-  --target-dir ./build/native-target --wheel-dir ./dist
+maturin build --release --locked --out dist
 ```
 
 The tests replay the shared corpus from unitsml/asciiunits-testsuite at the
