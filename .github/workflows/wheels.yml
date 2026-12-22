@@ -3,7 +3,7 @@ name: Wheels
 # Builds one release wheel for every supported platform from the PyO3 crate,
 # then installs each native/available wheel and replays the repository
 # fixtures against it. Publishing to PyPI is the separate, owner-gated
-# publish.yml.
+# release.yml.
 
 on:
   workflow_dispatch:
