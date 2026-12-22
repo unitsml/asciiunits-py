@@ -76,8 +76,8 @@ jobs:
           want = re.search(r'\bversion\s*=\s*"([^"]+)"', pathlib.Path("pyproject.toml").read_text(encoding="utf-8")).group(1)
           got = m.version("asciiunits")
           assert got == want, f"PyPI served {got}, this commit is {want}"
-          import asciiunits_py
-          assert asciiunits_py.abi_version() == 1
+          import asciiunits._native as native
+          assert native.abi_version() == 1
           print("audited asciiunits", got)
           PY
       - name: Replay the pinned corpus through the published wheel

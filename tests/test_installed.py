@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 
 import asciiunits
-import asciiunits_py
+import asciiunits._native as native
 
 
 def pinned_corpus():
@@ -108,7 +108,7 @@ class InstalledRuntimeTests(unittest.TestCase):
         self.assertEqual(asciiunits.parse("m"), {"unitName": "m"})
 
     def test_native_extension_contract(self):
-        self.assertEqual(asciiunits_py.abi_version(), 1)
+        self.assertEqual(native.abi_version(), 1)
         for call in (asciiunits.parse, asciiunits.parse_shape, asciiunits.parse_model):
             with self.assertRaises(TypeError):
                 call(b"m")

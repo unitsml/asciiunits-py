@@ -2,7 +2,7 @@
 
 import json
 
-from asciiunits_py import (
+from ._native import (
     AsciiUnitsNativeError,
     abi_version,
     parse_json as _parse_json,

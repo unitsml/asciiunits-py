@@ -1,12 +1,12 @@
 //! PyO3 binding for the pinned AsciiUnits Rust runtime.
-use asciiunits::{Error, Parser};
+use asciiunits_rs::{Error, Parser};
 use pyo3::create_exception;
 use pyo3::prelude::*;
 use serde_json::Value;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::OnceLock;
 
-create_exception!(asciiunits_py, AsciiUnitsNativeError, pyo3::exceptions::PyException);
+create_exception!(_native, AsciiUnitsNativeError, pyo3::exceptions::PyException);
 
 static PARSER: OnceLock<Result<Parser, String>> = OnceLock::new();
 
@@ -71,19 +71,19 @@ fn parse_json(text: &str) -> PyResult<String> {
 fn parse_model_json(text: &str) -> PyResult<String> {
     enum Failure {
         Parse(Error),
-        Model(asciiunits::typed::ModelError),
+        Model(asciiunits_rs::typed::ModelError),
     }
 
     let outcome = catch_unwind(AssertUnwindSafe(|| -> Result<String, Failure> {
         let parser = parser().map_err(Failure::Parse)?;
         let model = parser.parse_model(text).map_err(Failure::Model)?;
-        asciiunits::typed::to_portable_json(&model).map_err(Failure::Model)
+        asciiunits_rs::typed::to_portable_json(&model).map_err(Failure::Model)
     }));
 
     match outcome {
         Ok(Ok(json)) => Ok(json),
         Ok(Err(Failure::Parse(error))) => Err(AsciiUnitsNativeError::new_err(error_payload(&error))),
-        Ok(Err(Failure::Model(asciiunits::typed::ModelError::Parse(error)))) => {
+        Ok(Err(Failure::Model(asciiunits_rs::typed::ModelError::Parse(error)))) => {
             Err(AsciiUnitsNativeError::new_err(error_payload(&error)))
         }
         Ok(Err(Failure::Model(error))) => Err(AsciiUnitsNativeError::new_err(
@@ -98,7 +98,7 @@ fn parse_model_json(text: &str) -> PyResult<String> {
 }
 
 #[pymodule]
-fn asciiunits_py(module: &Bound<'_, PyModule>) -> PyResult<()> {
+fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add(
         "AsciiUnitsNativeError",
         module.py().get_type::<AsciiUnitsNativeError>(),
