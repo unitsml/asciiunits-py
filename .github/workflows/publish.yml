@@ -4,11 +4,11 @@ name: Publish to PyPI
 # registration on pypi.org for project `asciiunits`, workflow `publish.yml`,
 # environment `pypi`. No API token. Manual dispatch only.
 #
-# Wheels only: each platform wheel vendors the native library built from
-# the pinned core by wheels.yml; an sdist could not load it.
+# Wheels only: each platform wheel bundles the compiled PyO3 extension built
+# from the pinned core by wheels.yml; an sdist could not load it.
 #
 # The audit job installs the PUBLISHED release from PyPI on every
-# platform and checks it is this commit's version.
+# native platform and checks it is this commit's version.
 
 on:
   workflow_dispatch:
@@ -32,7 +32,11 @@ jobs:
           pattern: wheels-*
           path: dist
           merge-multiple: true
+      - name: List the distributions going to PyPI
+        run: ls -l dist
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist
 
   audit:
     needs: publish
@@ -40,9 +44,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-22.04-arm, macos-latest, windows-latest, windows-11-arm]
     steps:
       - uses: actions/checkout@v4
+      - name: Check out the pinned shared corpus
+        uses: actions/checkout@v4
+        with:
+          repository: unitsml/asciiunits-testsuite
+          ref: 3f835ba8ea441de0c1081a4cd6a53ed52959f32c
+          path: asciiunits-testsuite
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -51,28 +62,26 @@ jobs:
         # The CDN can lag the upload; retry instead of failing on a 404.
         run: |
           for attempt in $(seq 1 12); do
-            python3 -m pip install --upgrade --no-cache-dir asciiunits && break
+            python -m pip install --upgrade --no-cache-dir asciiunits && break
             echo "attempt $attempt: not visible yet; retrying"
             sleep 15
           done
       - name: The installed version is this commit's version
         shell: bash
         run: |
-          python3 - <<'PY'
+          python - <<'PY'
           import importlib.metadata as m
           import pathlib
           import re
-          files = [pathlib.Path(p) for p in ("pyproject.toml", "setup.py")]
-          want = next(
-              found.group(1)
-              for found in (
-                  re.search(r'\bversion\s*=\s*"([^"]+)"', p.read_text())
-                  for p in files if p.exists()
-              )
-              if found
-          )
+          want = re.search(r'\bversion\s*=\s*"([^"]+)"', pathlib.Path("pyproject.toml").read_text(encoding="utf-8")).group(1)
           got = m.version("asciiunits")
           assert got == want, f"PyPI served {got}, this commit is {want}"
-          import asciiunits
+          import asciiunits_py
+          assert asciiunits_py.abi_version() == 1
           print("audited asciiunits", got)
           PY
+      - name: Replay the pinned corpus through the published wheel
+        env:
+          ASCIIUNITS_TESTSUITE: ${{ github.workspace }}/asciiunits-testsuite
+        shell: bash
+        run: python -m unittest discover -s tests -p 'test_installed.py' -v
