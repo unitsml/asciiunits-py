@@ -21,7 +21,26 @@
       "asciiunits_artifact": {
         "repository": "unitsml/asciiunits",
         "revision": "0780018c4ebbaf036dacde2ef5329e4f0834da94",
+        "sha256": "98e53c5fa31233725158a49af75361b0aacc4bf3292a8c09675995f85a0b7e4c",
+        "checksum": "sha256:3a5d423ea975d46e9ab4b98a652e9276849f540226466dbacdd5001b2f6a5016",
+        "edition": 2,
+        "public": true,
+        "note": "Build receipt: the pinned asciiunits-rs embeds this committed artifact (artifacts/unitsml.json) and checks its bytes. It is the artifact the wheel was built from, not the current head of unitsml/asciiunits; moving it requires a new asciiunits-rs pin."
+      },
+      "asciiunits_testsuite": {
+        "repository": "unitsml/asciiunits-testsuite",
+        "revision": "3f835ba8ea441de0c1081a4cd6a53ed52959f32c",
+        "path": "corpora/unitsml/corpus.json",
+        "sha256": "deacefbd7f320b554ae1d9998dadceaba29382aa8ba349f339eac67ab14fac0a",
+        "artifact_checksum": "sha256:3a5d423ea975d46e9ab4b98a652e9276849f540226466dbacdd5001b2f6a5016",
+        "checkout": "asciiunits-testsuite",
         "public": true
+      },
+      "asciiunits_model": {
+        "mapper_source_sha256": "bb12937a421f6b536758a96d905780008c8d90935dc028f3ee62860cdff5ae9a",
+        "model_source_sha256": "03b4d13180f4ed5c528344e4cf397a67c86a4a69e8d276f991c68859d16f78c3",
+        "mapper_dist_sha256": "1f295006530c218d28b5ad121755ee4852c9b5d95b4b91bce5eef2f87d2da5d7",
+        "model_oracle_sha256": "ac1000c7e44528489bb87965ad318cd0b1613cd742209f5dff9f25c83e853d2c"
       }
     }
   },

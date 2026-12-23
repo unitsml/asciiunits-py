@@ -6,5 +6,6 @@
   "parsanol": "1.5.9",
   "artifact_repository": "unitsml/asciiunits",
   "artifact_source": "0780018c4ebbaf036dacde2ef5329e4f0834da94",
+  "artifact_sha256": "98e53c5fa31233725158a49af75361b0aacc4bf3292a8c09675995f85a0b7e4c",
   "artifact_checksum": "sha256:3a5d423ea975d46e9ab4b98a652e9276849f540226466dbacdd5001b2f6a5016"
 }
