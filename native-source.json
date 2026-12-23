@@ -1,4 +1,5 @@
 {
+  "canonical_manifest": "ci/native-source.json",
   "artifact_repository": "unitsml/asciiunits",
   "artifact_source": "0780018c4ebbaf036dacde2ef5329e4f0834da94",
   "artifact_sha256": "98e53c5fa31233725158a49af75361b0aacc4bf3292a8c09675995f85a0b7e4c",
@@ -6,6 +7,7 @@
   "edition": 2,
   "corpus_repository": "unitsml/asciiunits-testsuite",
   "corpus_source": "3f835ba8ea441de0c1081a4cd6a53ed52959f32c",
+  "corpus_path": "corpora/unitsml/corpus.json",
   "corpus_sha256": "deacefbd7f320b554ae1d9998dadceaba29382aa8ba349f339eac67ab14fac0a",
   "parsanol": "1.5.9",
   "mapper_source_sha256": "bb12937a421f6b536758a96d905780008c8d90935dc028f3ee62860cdff5ae9a",

@@ -27,11 +27,11 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: '1.95.0'
       - name: Build the PyO3 wheel
@@ -39,7 +39,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "maturin>=1.5,<2.0"
           python -m maturin build --release --locked --out dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: wheel-${{ matrix.os }}
           path: dist/*.whl
@@ -54,7 +54,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
+        python: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
         include:
           - os: macos-latest
             python: '3.15'
@@ -63,19 +63,19 @@ jobs:
           - os: windows-latest
             python: '3.10'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
       - name: Check out the pinned shared corpus
-        uses: actions/checkout@v4
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           repository: unitsml/asciiunits-testsuite
           # Same commit as tests/corpus-pin.json; the test checks the bytes.
           ref: 3f835ba8ea441de0c1081a4cd6a53ed52959f32c
           path: asciiunits-testsuite
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: ${{ matrix.python }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: wheel-${{ matrix.os }}
           path: dist
@@ -87,3 +87,15 @@ jobs:
         env:
           ASCIIUNITS_TESTSUITE: ${{ github.workspace }}/asciiunits-testsuite
         run: python -m unittest discover -s tests -p 'test_installed.py' -v
+
+  provenance:
+    name: Provenance consistency
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Check provenance manifests, corpus pin and workflow pins
+        run: python scripts/check_provenance.py
