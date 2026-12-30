@@ -75,7 +75,7 @@ jobs:
         with:
           repository: unitsml/asciiunits-testsuite
           # Same commit as tests/corpus-pin.json; the test checks the bytes.
-          ref: 3f835ba8ea441de0c1081a4cd6a53ed52959f32c
+          ref: b9d6b3e47dc05f76ffb75a6aaa8f1dd50a0b787a
           path: asciiunits-testsuite
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
