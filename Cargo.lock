@@ -35,15 +35,15 @@ checksum = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"
 name = "asciiunits"
 version = "0.1.1"
 dependencies = [
- "asciiunits 0.1.0 (git+https://github.com/unitsml/asciiunits-rs?rev=5d917151d5ef6964015af696e3d69ca4ceea0f1a)",
+ "asciiunits 0.1.1 (git+https://github.com/unitsml/asciiunits-rs?rev=eb296d31353c65ce888d1477b620527e0af5c459)",
  "pyo3",
  "serde_json",
 ]
 
 [[package]]
 name = "asciiunits"
-version = "0.1.0"
-source = "git+https://github.com/unitsml/asciiunits-rs?rev=5d917151d5ef6964015af696e3d69ca4ceea0f1a#5d917151d5ef6964015af696e3d69ca4ceea0f1a"
+version = "0.1.1"
+source = "git+https://github.com/unitsml/asciiunits-rs?rev=eb296d31353c65ce888d1477b620527e0af5c459#eb296d31353c65ce888d1477b620527e0af5c459"
 dependencies = [
  "lutaml-rs",
  "parsanol",
@@ -213,8 +213,8 @@ checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "lutaml-rs"
-version = "0.1.0"
-source = "git+https://github.com/lutaml/lutaml-rs?rev=945e6ada11f52f77b959a5df1f05fdbd23092939#945e6ada11f52f77b959a5df1f05fdbd23092939"
+version = "0.1.1"
+source = "git+https://github.com/lutaml/lutaml-rs?rev=e307e81449dc52579e129c2c03aab4585591f5b1#e307e81449dc52579e129c2c03aab4585591f5b1"
 dependencies = [
  "num-bigint",
  "num-rational",

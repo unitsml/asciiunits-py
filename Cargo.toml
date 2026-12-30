@@ -12,7 +12,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 pyo3 = { version = "0.30", features = ["extension-module", "abi3-py39"] }
-asciiunits-rs = { package = "asciiunits", git = "https://github.com/unitsml/asciiunits-rs", rev = "5d917151d5ef6964015af696e3d69ca4ceea0f1a", features = ["models"] }
+asciiunits-rs = { package = "asciiunits", git = "https://github.com/unitsml/asciiunits-rs", rev = "eb296d31353c65ce888d1477b620527e0af5c459", features = ["models"] }
 serde_json = "1"
 
 [profile.release]
