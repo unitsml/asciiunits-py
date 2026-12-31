@@ -36,10 +36,10 @@ into the wheel; `tests/corpus-pin.json` pins the replay corpus.
 workflow actions are pinned to full commit SHAs; it runs in CI.
 
 The artifact fields are a **build receipt**: the pinned `asciiunits-rs`
-revision (`c09fd8cb...`) embeds `artifacts/unitsml.json` from
-`unitsml/asciiunits` `fda74f6562ff5300fcff45fbb5f45637a999b31a`
-(`sha256:8fbd5a987c1221c1184ffa0b65785b55b05e29cb32445094b325b41074637565`,
-Parsanol checksum `sha256:0c9e939cb83b15f44654c603e05f0faefb547d32bfd73f9151b46f8dabf80aaf`)
+revision (`bda1345c...`) embeds `artifacts/unitsml.json` from
+`unitsml/asciiunits` `b0169df4c952bc2a266006b6f60916b2bd7ae08d`
+(`sha256:f8492fc10cde058421497c03d755c0b429cfc2252f50f15aed8a4943d1ba1c37`,
+Parsanol checksum `sha256:8797b849fdd26f9cc2ebb58cf9354049b996ea017e8d941532b8fc2a83275769`)
 and checks its bytes when building. It is not a claim about the current
 head of `unitsml/asciiunits`; moving the embedded artifact requires moving
 the `asciiunits-rs` pin and regenerating the wheel, not rewriting this

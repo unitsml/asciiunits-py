@@ -2,10 +2,10 @@
   "abi_version": 1,
   "binding": "pyo3",
   "native_repository": "unitsml/asciiunits-rs",
-  "native_source_commit": "c09fd8cb3afcfd31223200ff4bdca81c15064b26",
+  "native_source_commit": "bda1345c0c9eb46a4220b7abac03911de13f9e73",
   "parsanol": "1.5.9",
   "artifact_repository": "unitsml/asciiunits",
-  "artifact_source": "fda74f6562ff5300fcff45fbb5f45637a999b31a",
-  "artifact_sha256": "8fbd5a987c1221c1184ffa0b65785b55b05e29cb32445094b325b41074637565",
-  "artifact_checksum": "sha256:0c9e939cb83b15f44654c603e05f0faefb547d32bfd73f9151b46f8dabf80aaf"
+  "artifact_source": "b0169df4c952bc2a266006b6f60916b2bd7ae08d",
+  "artifact_sha256": "f8492fc10cde058421497c03d755c0b429cfc2252f50f15aed8a4943d1ba1c37",
+  "artifact_checksum": "sha256:8797b849fdd26f9cc2ebb58cf9354049b996ea017e8d941532b8fc2a83275769"
 }
