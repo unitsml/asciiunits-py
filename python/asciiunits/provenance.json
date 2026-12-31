@@ -2,7 +2,7 @@
   "abi_version": 1,
   "binding": "pyo3",
   "native_repository": "unitsml/asciiunits-rs",
-  "native_source_commit": "eb296d31353c65ce888d1477b620527e0af5c459",
+  "native_source_commit": "954fefde8f27fab98deecb2944589eaf0db57a81",
   "parsanol": "1.5.9",
   "artifact_repository": "unitsml/asciiunits",
   "artifact_source": "9521ffc8579c3e3e5162b6bb8f015b92bb277891",

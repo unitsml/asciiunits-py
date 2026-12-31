@@ -125,7 +125,7 @@ class InstalledRuntimeTests(unittest.TestCase):
 
     def test_provenance_pin(self):
         provenance = json.loads(files("asciiunits").joinpath("provenance.json").read_bytes())
-        self.assertEqual(provenance["native_source_commit"], "eb296d31353c65ce888d1477b620527e0af5c459")
+        self.assertEqual(provenance["native_source_commit"], "954fefde8f27fab98deecb2944589eaf0db57a81")
         self.assertEqual(provenance["parsanol"], "1.5.9")
         self.assertEqual(provenance["artifact_repository"], "unitsml/asciiunits")
         self.assertEqual(provenance["artifact_source"], "9521ffc8579c3e3e5162b6bb8f015b92bb277891")

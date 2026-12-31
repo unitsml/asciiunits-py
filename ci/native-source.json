@@ -8,7 +8,7 @@
     "binding": "maturin",
     "repository": "unitsml/asciiunits-rs",
     "local": "workspace/units-native/asciiunits-rs",
-    "revision": "eb296d31353c65ce888d1477b620527e0af5c459",
+    "revision": "954fefde8f27fab98deecb2944589eaf0db57a81",
     "public": true,
     "deps": {
       "parsanol_rs": {

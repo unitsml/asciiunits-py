@@ -36,7 +36,7 @@ into the wheel; `tests/corpus-pin.json` pins the replay corpus.
 workflow actions are pinned to full commit SHAs; it runs in CI.
 
 The artifact fields are a **build receipt**: the pinned `asciiunits-rs`
-revision (`eb296d31...`) embeds `artifacts/unitsml.json` from
+revision (`954fefde...`) embeds `artifacts/unitsml.json` from
 `unitsml/asciiunits` `9521ffc8579c3e3e5162b6bb8f015b92bb277891`
 (`sha256:8058123be7345126512d21d148cee48d9c4765a05c051441e4603eb7cee11fab`,
 Parsanol checksum `sha256:b0285e504b050b6854b6f73ba598bb1d820c5914bf5cff9c800ddabb63aeafcb`)
