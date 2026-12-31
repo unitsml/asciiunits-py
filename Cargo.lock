@@ -33,9 +33,9 @@ checksum = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"
 
 [[package]]
 name = "asciiunits"
-version = "0.1.3"
+version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9273d5c1782c258d415676954469d1eb0badfba0234979ce5580ab65e11cd57f"
+checksum = "f768e07d544492fb8598677bf503dceb11d2b3429e477fe6aef4669e2d32ff0b"
 dependencies = [
  "lutaml-rs",
  "parsanol",
@@ -46,9 +46,9 @@ dependencies = [
 
 [[package]]
 name = "asciiunits"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
- "asciiunits 0.1.3",
+ "asciiunits 0.1.4",
  "pyo3",
  "serde_json",
 ]
