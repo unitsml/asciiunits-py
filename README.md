@@ -11,7 +11,8 @@ decimal strings. `to_portable_json(model)` writes that JSON as the Rust core
 does. `ParseError` includes original UTF-8 byte offsets. `ResourceLimitError`
 carries the native depth and budget. The platform wheel supplies the compiled
 PyO3 extension (abi3), so installing needs no Rust toolchain and the same
-wheel serves every supported Python.
+wheel serves every supported Python. The native parser is built once per
+process and reused by every parse call.
 
 Build a host wheel with [maturin](https://www.maturin.rs) already installed:
 
