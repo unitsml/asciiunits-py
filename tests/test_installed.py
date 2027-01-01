@@ -133,6 +133,11 @@ class InstalledRuntimeTests(unittest.TestCase):
         with self.assertRaises(asciiunits.ParseError):
             asciiunits.parse("not_a_unit")
 
+    def test_artifact_restored_time_angle_compat_tokens(self):
+        for token in ("prime_min", "'_min", "dprime_s", "\"_s"):
+            with self.subTest(token=token):
+                self.assertEqual(asciiunits.parse(token), {"unitName": token})
+
     def test_artifact_iec_62720_tokens(self):
         # The pinned artifact carries the unitsdb v2.2.12 named IEC 62720 units.
         for token in ("mho", "clo", "dpt", "Ly", "octet", "quad", "cord",
@@ -144,14 +149,14 @@ class InstalledRuntimeTests(unittest.TestCase):
 
     def test_provenance_pin(self):
         provenance = json.loads(files("asciiunits").joinpath("provenance.json").read_bytes())
-        self.assertEqual(provenance["native_source_commit"], "bda1345c0c9eb46a4220b7abac03911de13f9e73")
+        self.assertEqual(provenance["native_source_commit"], "5aa3325b5738596e5f8073fbe4dab8165dd3e738")
         self.assertEqual(provenance["parsanol"], "1.5.9")
         self.assertEqual(provenance["artifact_repository"], "unitsml/asciiunits")
-        self.assertEqual(provenance["artifact_source"], "b0169df4c952bc2a266006b6f60916b2bd7ae08d")
+        self.assertEqual(provenance["artifact_source"], "64712d1db8ec4fc4b902c18ffff0f4240513fc5e")
         self.assertEqual(provenance["artifact_sha256"],
-                         "f8492fc10cde058421497c03d755c0b429cfc2252f50f15aed8a4943d1ba1c37")
+                         "f2aa6d198bb6a138b7c7ec62edae2e8eb60c382b0d4b920468227c9b71d9c730")
         self.assertEqual(provenance["artifact_checksum"],
-                         "sha256:8797b849fdd26f9cc2ebb58cf9354049b996ea017e8d941532b8fc2a83275769")
+                         "sha256:9336bbe8b3477c4793bd0e4114c41e9c273f751812649e56dd99cbbaa3a44c30")
 
     def test_provenance_matches_corpus_pin(self):
         provenance = json.loads(files("asciiunits").joinpath("provenance.json").read_bytes())
@@ -159,9 +164,9 @@ class InstalledRuntimeTests(unittest.TestCase):
         self.assertEqual(provenance["artifact_checksum"], pin["artifact_checksum"])
         # The pinned artifact is the build receipt of the pinned asciiunits-rs
         # revision; the corpus was compiled against that same artifact.
-        self.assertEqual(provenance["artifact_source"], "b0169df4c952bc2a266006b6f60916b2bd7ae08d")
+        self.assertEqual(provenance["artifact_source"], "64712d1db8ec4fc4b902c18ffff0f4240513fc5e")
         self.assertEqual(pin["sha256"],
-                         "5ca0b3e32f47a40351f23a67487121affc6c287fb612707a6a2454b3ea68711e")
+                         "f79ab3dd34b178eeb463608ed9ef39774e49688679d22d406a26478f77deb358")
 
 if __name__ == "__main__":
     unittest.main()

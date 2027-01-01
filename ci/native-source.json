@@ -8,7 +8,7 @@
     "binding": "maturin",
     "repository": "unitsml/asciiunits-rs",
     "local": "workspace/units-native/asciiunits-rs",
-    "revision": "bda1345c0c9eb46a4220b7abac03911de13f9e73",
+    "revision": "5aa3325b5738596e5f8073fbe4dab8165dd3e738",
     "public": true,
     "deps": {
       "parsanol_rs": {
@@ -20,19 +20,19 @@
       },
       "asciiunits_artifact": {
         "repository": "unitsml/asciiunits",
-        "revision": "b0169df4c952bc2a266006b6f60916b2bd7ae08d",
-        "sha256": "f8492fc10cde058421497c03d755c0b429cfc2252f50f15aed8a4943d1ba1c37",
-        "checksum": "sha256:8797b849fdd26f9cc2ebb58cf9354049b996ea017e8d941532b8fc2a83275769",
+        "revision": "64712d1db8ec4fc4b902c18ffff0f4240513fc5e",
+        "sha256": "f2aa6d198bb6a138b7c7ec62edae2e8eb60c382b0d4b920468227c9b71d9c730",
+        "checksum": "sha256:9336bbe8b3477c4793bd0e4114c41e9c273f751812649e56dd99cbbaa3a44c30",
         "edition": 2,
         "public": true,
         "note": "Build receipt: the pinned asciiunits-rs embeds this committed artifact (artifacts/unitsml.json) and checks its bytes. It is the artifact the wheel was built from, not the current head of unitsml/asciiunits; moving it requires a new asciiunits-rs pin."
       },
       "asciiunits_testsuite": {
         "repository": "unitsml/asciiunits-testsuite",
-        "revision": "7df61315e51d0f4f81cba37d0a140751d43a8d90",
+        "revision": "8f71d69c61e558c1c34500a029a4d5c1ef33b904",
         "path": "corpora/unitsml/corpus.json",
-        "sha256": "5ca0b3e32f47a40351f23a67487121affc6c287fb612707a6a2454b3ea68711e",
-        "artifact_checksum": "sha256:8797b849fdd26f9cc2ebb58cf9354049b996ea017e8d941532b8fc2a83275769",
+        "sha256": "f79ab3dd34b178eeb463608ed9ef39774e49688679d22d406a26478f77deb358",
+        "artifact_checksum": "sha256:9336bbe8b3477c4793bd0e4114c41e9c273f751812649e56dd99cbbaa3a44c30",
         "checkout": "asciiunits-testsuite",
         "public": true
       },

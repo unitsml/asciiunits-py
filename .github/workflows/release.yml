@@ -51,7 +51,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: unitsml/asciiunits-testsuite
-          ref: 7df61315e51d0f4f81cba37d0a140751d43a8d90
+          ref: 8f71d69c61e558c1c34500a029a4d5c1ef33b904
           path: asciiunits-testsuite
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

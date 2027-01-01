@@ -38,9 +38,9 @@ workflow actions are pinned to full commit SHAs; it runs in CI.
 
 The artifact fields are a **build receipt**: the pinned `asciiunits-rs`
 revision (`bda1345c...`) embeds `artifacts/unitsml.json` from
-`unitsml/asciiunits` `b0169df4c952bc2a266006b6f60916b2bd7ae08d`
-(`sha256:f8492fc10cde058421497c03d755c0b429cfc2252f50f15aed8a4943d1ba1c37`,
-Parsanol checksum `sha256:8797b849fdd26f9cc2ebb58cf9354049b996ea017e8d941532b8fc2a83275769`)
+`unitsml/asciiunits` `64712d1db8ec4fc4b902c18ffff0f4240513fc5e`
+(`sha256:f2aa6d198bb6a138b7c7ec62edae2e8eb60c382b0d4b920468227c9b71d9c730`,
+Parsanol checksum `sha256:9336bbe8b3477c4793bd0e4114c41e9c273f751812649e56dd99cbbaa3a44c30`)
 and checks its bytes when building. It is not a claim about the current
 head of `unitsml/asciiunits`; moving the embedded artifact requires moving
 the `asciiunits-rs` pin and regenerating the wheel, not rewriting this
